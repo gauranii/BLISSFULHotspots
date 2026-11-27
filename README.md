@@ -1,5 +1,7 @@
 # BLISSFULHotspots: Bayesian Local fdr In Sparse Settings For Uncovering Landscapes of Hotspots
 
+**When a protein domain has fewer than 200 positions, how many mutations at one position is too many to be chance? A Bayesian local false discovery rate that estimates the cutoff from sparse counts.**
+
 [![CI](https://github.com/gauranii/BLISSFULHotspots/actions/workflows/ci.yml/badge.svg)](https://github.com/gauranii/BLISSFULHotspots/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
