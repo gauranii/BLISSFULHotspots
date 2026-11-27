@@ -1,11 +1,26 @@
 # BLISSFULHotspots: Bayesian Local fdr In Sparse Settings For Uncovering Landscapes of Hotspots
 
+[![CI](https://github.com/gauranii/BLISSFULHotspots/actions/workflows/ci.yml/badge.svg)](https://github.com/gauranii/BLISSFULHotspots/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Code for
 
 > Gauran, I. I. M., Park, J., Rattsev, I., Peterson, T. A., Kann, M. G., and
 > Park, D. (2022). Bayesian local false discovery rate for sparse count data
 > with application to the discovery of hotspots in protein domains. *Annals of
-> Applied Statistics* 16(3):1459-1475. doi:10.1214/21-AOAS1551.
+> Applied Statistics* 16(3):1459-1475.
+> [doi.org/10.1214/21-AOAS1551](https://doi.org/10.1214/21-AOAS1551)
+
+One command rebuilds the tables and figures, checks them against the paper
+and runs the tests (needs [Nix](https://nixos.org) with flakes):
+
+```sh
+nix flake check
+```
+
+To cite, see [Citation](#citation). The code is under the MIT License.
+
+## The idea
 
 The method finds the unusually large counts in a sparse vector of counts, for
 example the positions of a protein domain that carry more mutations than the
@@ -321,3 +336,28 @@ R        4.6.1
 
 OpenBLAS 0.3.33
 ```
+
+## Citation
+
+Please cite the paper when you use this code:
+
+```bibtex
+@article{gauran2022bayesian,
+  author  = {Gauran, I. I. M. and Park, J. and Rattsev, I. and Peterson, T. A. and Kann, M. G. and Park, D.},
+  title   = {Bayesian local false discovery rate for sparse count data with application to the discovery of hotspots in protein domains},
+  journal = {Annals of Applied Statistics},
+  volume  = {16},
+  number  = {3},
+  pages   = {1459--1475},
+  year    = {2022},
+  doi     = {10.1214/21-AOAS1551}
+}
+```
+
+`CITATION.cff` holds the same reference, so GitHub shows it under "Cite this
+repository".
+
+## License
+
+The code is under the MIT License ([LICENSE](LICENSE)). The protein domain
+counts in `data/domains/` keep the terms of their source, DMDM (see Data).

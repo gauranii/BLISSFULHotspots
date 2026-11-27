@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code, please cite the paper below.
+title: "BLISSFULHotspots: Bayesian Local fdr In Sparse Settings For Uncovering Landscapes of Hotspots"
+authors:
+  - family-names: Gauran
+    given-names: Iris Ivy
+repository-code: "https://github.com/gauranii/BLISSFULHotspots"
+license: MIT
+type: software
+preferred-citation:
+  type: article
+  title: "Bayesian local false discovery rate for sparse count data with application to the discovery of hotspots in protein domains"
+  authors:
+    - family-names: Gauran
+      given-names: I. I. M.
+    - family-names: Park
+      given-names: J.
+    - family-names: Rattsev
+      given-names: I.
+    - family-names: Peterson
+      given-names: T. A.
+    - family-names: Kann
+      given-names: M. G.
+    - family-names: Park
+      given-names: D.
+  journal: "Annals of Applied Statistics"
+  volume: 16
+  issue: 3
+  start: 1459
+  end: 1475
+  year: 2022
+  doi: "10.1214/21-AOAS1551"
