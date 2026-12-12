@@ -299,7 +299,7 @@
         # Build every table and figure with the R and with the Python
         # scripts and compare the two; the result is the comparison
         # (checks/PYTHON.md, with the stored comparison of the reruns). Also
-        # compare the software versions with those listed in README.md.
+        # compare the software versions with those listed in docs/DETAILS.md.
         python =
           pkgs.runCommand "localfdr-python"
             {

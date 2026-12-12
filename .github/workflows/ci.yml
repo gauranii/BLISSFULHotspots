@@ -5,7 +5,7 @@
 # Purpose: Continuous integration: run `nix flake check` on every push and
 #          pull request. The check builds every table and figure with the
 #          default settings, compares them with the paper, and runs the unit
-#          tests (README.md). No private data is needed.
+#          tests (docs/DETAILS.md). No private data is needed.
 # -----------------------------------------------------------------------------
 name: CI
 
