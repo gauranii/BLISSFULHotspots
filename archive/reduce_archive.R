@@ -171,7 +171,10 @@ write.csv(full_format, file.path(PATHS$archive, "figS3_full_format.csv"), row.na
 # Published figure files, under the names the scripts give their figures.
 published <- list.files(figures_dir, recursive = TRUE)
 copy_figure <- function(pattern, name) {
-  from <- published[grepl(pattern, published, fixed = TRUE)]
+  # The bundle may hold the figure under the repo's own name (I2 layout,
+  # 5 Figures/1 Main and 2 Supplementary) or under its older descriptive name.
+  from <- published[basename(published) == name]
+  if (length(from) == 0) from <- published[grepl(pattern, published, fixed = TRUE)]
   stopifnot(length(from) == 1)
   dir.create(file.path(PATHS$archive, "figures"), showWarnings = FALSE)
   file.copy(file.path(figures_dir, from), file.path(PATHS$archive, "figures", name), overwrite = TRUE,
