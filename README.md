@@ -1,4 +1,4 @@
-# BLISSFULHotspots: Bayesian Local fdr In Sparse Settings For Uncovering Landscapes of Hotspots
+# BLISSFULHotspots: <ins>B</ins>ayesian <ins>L</ins>ocal fdr <ins>I</ins>n <ins>S</ins>parse <ins>S</ins>ettings <ins>F</ins>or <ins>U</ins>ncovering <ins>L</ins>andscapes of Hotspots
 
 **When a protein domain has fewer than 200 positions, how many mutations at one position is too many to be chance? A Bayesian local false discovery rate that estimates the cutoff from sparse counts.**
 
