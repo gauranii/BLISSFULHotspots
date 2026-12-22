@@ -10,11 +10,11 @@
 #          Table 2, shortened chains of one protein domain for the four
 #          Bayesian models with its empirical Bayes count, and one panel of
 #          Figure S2.
-# Inputs:  The run folders in the folder named by R012_RUNS (see
+# Inputs:  The run folders in the folder named by ORIGINAL_RUNS (see
 #          archive/reduce_archive.R); data/domains/cd00083.txt.
 # Outputs: prints one line per comparison and a summary; exit status 1 unless
 #          every comparison is identical.
-# Usage:   R012_RUNS=/path/to/run/folders Rscript checks/check_equivalence.R
+# Usage:   ORIGINAL_RUNS=/path/to/run/folders Rscript checks/check_equivalence.R
 #          [--cores=2] [--large]
 #          --large: also one replication of a setting with N = 1000 for every
 #          method. About 1 minute on 2 cores, 2 minutes with --large. The
@@ -25,9 +25,9 @@
 source("R/setup.R")
 
 opts <- parse_args(list(cores = 2, large = FALSE))
-runs_dir <- Sys.getenv("R012_RUNS")
+runs_dir <- Sys.getenv("ORIGINAL_RUNS")
 if (!nzchar(runs_dir))
-  stop("Set R012_RUNS to the folder of the original runs (not part of this repository).")
+  stop("Set ORIGINAL_RUNS to the folder of the original runs (not part of this repository).")
 stopifnot(dir.exists(runs_dir))
 
 #' Source a file of an original run, and the files it sources, into a new

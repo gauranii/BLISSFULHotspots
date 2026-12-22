@@ -8,17 +8,17 @@
 #          values the table and figure scripts read, into the csv files kept
 #          in archive/, and copy the published figure files under the names
 #          of their figures.
-# Inputs:  The run folders in the folder named by R012_RUNS:
+# Inputs:  The run folders in the folder named by ORIGINAL_RUNS:
 #          "2021-02-07 ... (RERUN 0216)"/TABLE<j>{FDR,TPR}/N <n> {FDR,TPR} Facet <j> .xlsx
 #          "2021-02-19 ... (EXCEL 0220)"/EXCEL FILES 0219/{Final Summary,FDR Facet} <j> .xlsx
 #          "2021-02-24 ... (RERUN 0225)"/Final Summary <j> .xlsx
 #          "2021-02-25 ... (RERUN 0309)"/EXCEL 0227/H Final Summary <j> .xlsx, EXCEL 0228/FDR Facet <j> .xlsx
 #          "2021-02-17 Figure S1 plots (RERUN 0217)"/{FDR,TPR}/Table<j>{FDR,TPR}.xlsx
 #          "2021-05-09 Figure S3 table"/Heatmaps AOAS.xlsx (sheet "Full Format")
-#          and the published figures in the folder named by R012_FIGURES.
+#          and the published figures in the folder named by PUBLISHED_FIGURES.
 # Outputs: archive/simulation_summaries.csv, archive/figS1_plot_input.csv,
 #          archive/figS3_full_format.csv, archive/figures/Fig*.pdf, FigS3*.png
-# Usage:   R012_RUNS=/path/to/run/folders [R012_FIGURES=/path/to/figures] \
+# Usage:   ORIGINAL_RUNS=/path/to/run/folders [PUBLISHED_FIGURES=/path/to/figures] \
 #            Rscript archive/reduce_archive.R
 #          Needs the R package openxlsx.
 # -----------------------------------------------------------------------------
@@ -26,10 +26,10 @@
 source("R/setup.R")
 library(openxlsx)
 
-runs_dir <- Sys.getenv("R012_RUNS")
+runs_dir <- Sys.getenv("ORIGINAL_RUNS")
 if (!nzchar(runs_dir))
-  stop("Set R012_RUNS to the folder of the original runs (not part of this repository).")
-figures_dir <- Sys.getenv("R012_FIGURES", file.path(dirname(dirname(runs_dir)), "5 Figures"))
+  stop("Set ORIGINAL_RUNS to the folder of the original runs (not part of this repository).")
+figures_dir <- Sys.getenv("PUBLISHED_FIGURES", file.path(dirname(dirname(runs_dir)), "5 Figures"))
 RUN_FOLDERS <- c(run0207 = "2021-02-07 Figures S1 and S3 simulations (RERUN 0216)",
                  run0219 = "2021-02-19 Table 1 (C = 5) and Figure S3 simulations (EXCEL 0220)",
                  run0224 = "2021-02-24 Table 1 (C = 10) simulations (RERUN 0225)",
@@ -171,8 +171,8 @@ write.csv(full_format, file.path(PATHS$archive, "figS3_full_format.csv"), row.na
 # Published figure files, under the names the scripts give their figures.
 published <- list.files(figures_dir, recursive = TRUE)
 copy_figure <- function(pattern, name) {
-  # The bundle may hold the figure under the repo's own name (I2 layout,
-  # 5 Figures/1 Main and 2 Supplementary) or under its older descriptive name.
+  # The figure folder may hold each figure under the name used in this
+  # repository or under an older descriptive name; try both.
   from <- published[basename(published) == name]
   if (length(from) == 0) from <- published[grepl(pattern, published, fixed = TRUE)]
   stopifnot(length(from) == 1)
