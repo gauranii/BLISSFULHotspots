@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pytest
 
-from inputs import COUNTS, state
+from inputs import COUNTS, domains_for_tests, state
 from localfdr import rbase, rng
 from localfdr import bayes_fdr as b
 from localfdr.distributions import dzigp, shifted_density
@@ -205,7 +205,7 @@ run <- function(x, model, version, seed, ...) {
 }
 x1 <- simulated_data(setting(100), 7)$x
 x2 <- simulated_data(setting(1000, 10), 1441)$x
-x3 <- read_domain("cd00083", "data/domains")$counts
+x3 <- read_domain(DOMAIN_NAME, DOMAIN_FOLDER)$counts
 x4 <- c(rep(0:3, c(40, 20, 10, 5)), 10:65)
 for (version in names(SAMPLER_VERSIONS)) for (model in c("NP", "SP", "P", "GP")) {
   run(x1, model, version, 11, gamma = 1)
@@ -221,18 +221,21 @@ NAMES = ("values", "frequency", "fdr", "eta", "lambda", "theta", "pi0", "tau", "
 
 
 @pytest.mark.against_r
-def test_seeded_chains_give_the_draws_of_r(run_r, reader):
+def test_seeded_chains_give_the_draws_of_r(run_r, reader, tmp_path):
     """Every stored draw of every parameter, the acceptance rate of every
     iteration, the posterior mean fdr and the next number of the stream:
     three versions x four models x three data sets (simulated, a protein
-    domain, 60 distinct counts), and the options. Where R stops with an
+    domain or a made-up domain when the files are not there, 60 distinct
+    counts), and the options. Where R stops with an
     error, so does Python."""
-    import os
     from localfdr.real_data import read_domain
-    from localfdr.setup import REPO_ROOT
     from localfdr.simulate import simulated_data
 
-    r = reader(run_r(R_CHAINS))
+    # Domain cd00083, or a made-up domain of the same size when the protein
+    # domain files are not there (they are not included in the repository).
+    folder, domains = domains_for_tests(tmp_path)
+    r = reader(run_r(R_CHAINS.replace("DOMAIN_NAME", '"%s"' % domains[1])
+                     .replace("DOMAIN_FOLDER", '"%s"' % folder)))
 
     def setting(N, C=5):
         return {"N": N, "eta": 0.4, "lambda": 2, "theta": 0.3, "pi0": 0.8, "f1": "binomial", "C": C}
@@ -254,7 +257,7 @@ def test_seeded_chains_give_the_draws_of_r(run_r, reader):
 
     x1 = simulated_data(setting(100), 7)["x"]
     x2 = simulated_data(setting(1000, 10), 1441)["x"]
-    x3 = read_domain("cd00083", os.path.join(REPO_ROOT, "data", "domains"))["counts"]
+    x3 = read_domain(domains[1], folder)["counts"]
     x4 = np.concatenate((np.repeat(np.arange(4.0), [40, 20, 10, 5]), np.arange(10.0, 66.0)))
     outcomes = []
     for version in b.SAMPLER_VERSIONS:

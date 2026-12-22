@@ -14,8 +14,10 @@
 # Inputs:  <published dir>/Fig*.pdf (archive/figures), <figures dir>/Fig*.pdf,
 #          <results dir>/FigS1_values.csv, FigS3_fdr_table.csv,
 #          archive/figS1_plot_input.csv, archive/figS3_full_format.csv.
-# Outputs: <checks output dir>/figures.csv; prints one line per check; exit
-#          status 1 unless every check is OK.
+# Outputs: <checks output dir>/figures.csv; prints one line per check (Figure
+#          1 is skipped when it was not drawn: the protein domain files, not
+#          included in the repository, were not there); exit status 1 unless
+#          every check is OK.
 # -----------------------------------------------------------------------------
 import csv
 import os
@@ -52,6 +54,9 @@ names = sorted(n for n in os.listdir(published) if n.endswith('.pdf'))
 for name in names:
     figure = 'Fig ' + name[3:name.index('_')]
     a, b = os.path.join(drawn, name), os.path.join(published, name)
+    if name.startswith('Fig1') and not os.path.exists(a):
+        print(f"{figure:10} skipped, {name} not drawn")
+        continue
     if name.startswith(('Fig1', 'FigS2')):
         marks(figure, name, rectangles(a), rectangles(b), 'rectangles equal to the published file')
     elif name.startswith('FigS1'):

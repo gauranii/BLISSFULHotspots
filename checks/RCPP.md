@@ -32,6 +32,10 @@ Both versions run with the defaults of their scripts, as `nix flake check`
 runs them: Tables 1 and 2 and Figures S1 and S3 from the archived runs,
 Table 3 from the data (18 seeded chains of 11000 iterations), Figure 1 from
 the data and Figure S2 from seeded simulated data.
+Table 3 and Figure 1 need the protein domain files in `data/domains/`, which
+are not included in the repository; without them the two are skipped (and
+`nix flake check`, which reads only the files tracked by git, always skips
+them). The table below is a run with the files.
 
 7 of 7 outputs identical in every value (2 cores).
 

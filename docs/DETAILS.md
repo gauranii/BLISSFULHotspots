@@ -21,7 +21,7 @@ Everything beyond the overview in the [README](../README.md): the file layout, h
 | `rcpp/scripts/` | The Rcpp version of each script: the R script run on the C++ functions, same options and output files |
 | `tests/`, `python/tests/`, `rcpp/tests/` | Unit tests of every R function (testthat), every Python function (pytest) and every C++ function (testthat, against its R function) |
 | `archive/` | Summaries of the original simulation runs that the scripts read (`simulation_summaries.csv`), the tables behind the published Figures S1 and S3 (`figS1_plot_input.csv`, `figS3_full_format.csv`), the published figure files (`figures/`, named as the figures the scripts draw), and `reduce_archive.R`, which made all of these from the run folders |
-| `data/domains/` | Mutation counts of the six protein domains |
+| `data/domains/` | Mutation counts of the six protein domains (not included in the repository, see Data) |
 | `checks/` | The numbers printed in the paper (`paper_values.csv`), the comparison scripts and their result (`RESULTS.md`), `check_equivalence.R`, which compares the functions of `R/` with the original code, and `versions.sh`, which prints the software versions; `check_python.sh`, which runs every R and Python script and compares their outputs (`PYTHON.md`); `check_rcpp.sh`, which does the same for the R and Rcpp scripts (`RCPP.md`); `benchmark.sh` and `write_benchmark.R`, which time R against Rcpp on the same seeded work (`BENCHMARK.md`) |
 | `.github/workflows/ci.yml` | Runs `nix flake check` on every push and pull request |
 | `docs/DETAILS.md` | This file |
@@ -46,6 +46,17 @@ under the name of its table or figure in the paper (see Outputs).
 `nix flake check` compares every cell of Tables 1 to 3 with the paper and
 every figure with the published one; `checks/RESULTS.md` holds the comparison.
 
+Table 3 and Figure 1 need the protein domain files in `data/domains/`, which
+are not included in the repository (see Data). Without them, `nix run .#table3`
+and `nix run .#fig1` stop with a message, and `nix run .#all`, `py-all`,
+`rcpp-all` and `nix flake check` skip these two outputs and their
+comparisons. `nix flake check` reads only the files tracked by git, so it
+always skips them. With the files in place, build and check every output
+with `nix develop -c bash checks/run_checks.sh` (and
+`checks/check_python.sh` and `checks/check_rcpp.sh` for the comparisons of R
+with Python and Rcpp). The commands look for `data/domains/` in the directory
+they are started in; set `LOCALFDR_DOMAINS` to use another folder.
+
 Table 3 and Figures 1 and S2 are always computed, from the data in
 `data/domains/` or from simulated data. Tables 1 and 2 and Figures S1 and S3
 are simulation studies of 1000 replications per setting; by default their
@@ -64,7 +75,7 @@ fdr level 0.05, 1000 replications, 5000 stored iterations after a burn-in of
 
 ## Tests
 
-Every function in `R/` has a unit test (`tests/testthat/test-<file>.R`, 68
+Every function in `R/` has a unit test (`tests/testthat/test-<file>.R`, 70
 functions) and every function of `python/localfdr/` (the Python package is
 `localfdr`) has one
 (`python/tests/test_<module>.py`), on small inputs with a known answer: a
@@ -74,7 +85,10 @@ also compare random streams, densities and whole Gibbs chains with R, draw by
 draw. The tests of the Rcpp version (`rcpp/tests/testthat/test-rcpp.R`)
 compare each of the 22 C++ functions with its R function. `nix run .#test`
 runs the three suites; `nix flake check` runs them with the output checks,
-and GitHub runs `nix flake check` on every push.
+and GitHub runs `nix flake check` on every push. The tests that read the six
+protein domains use them when they are in `data/domains/`; otherwise they use
+made-up domains written in the same layout, and the test of the six real
+files is skipped.
 
 Each simulated data set and each chain is seeded where it is drawn (seed plus
 replication number in the simulation studies, 1234 for each domain and model
@@ -90,8 +104,8 @@ checks them.
 |---|---|---|---|---|
 | Table 1 | `scripts/table1_simulation.R` | `archive/simulation_summaries.csv` | `results/Table1_simulation.csv` | every cell against the paper (`checks/paper_values.csv`) |
 | Table 2 | `scripts/table2_prior_sensitivity.R` | `archive/simulation_summaries.csv` | `results/Table2_prior-sensitivity.csv` | every cell against the paper (`checks/paper_values.csv`) |
-| Table 3 | `scripts/table3_protein_domains.R` | `data/domains/<domain>.txt` | `results/Table3_protein-domains.csv` | every cell against the paper (`checks/paper_values.csv`) |
-| Figure 1 | `scripts/fig1_domain_barplots.R` | `data/domains/<domain>.txt` | `Fig1A_mutation-counts_cd00054.pdf`<br>`Fig1B_mutation-counts_cd00083.pdf`<br>`Fig1C_mutation-counts_cd00590.pdf`<br>`Fig1D_mutation-counts_smart00179.pdf`<br>`Fig1E_mutation-counts_smart00209.pdf`<br>`Fig1F_mutation-counts_cd00063.pdf`<br>`results/Fig1_frequencies.csv` | every bar of each PDF against the published file of the same name in `archive/figures/` |
+| Table 3 | `scripts/table3_protein_domains.R` | `data/domains/<domain>.txt` (not included) | `results/Table3_protein-domains.csv` | every cell against the paper (`checks/paper_values.csv`) |
+| Figure 1 | `scripts/fig1_domain_barplots.R` | `data/domains/<domain>.txt` (not included) | `Fig1A_mutation-counts_cd00054.pdf`<br>`Fig1B_mutation-counts_cd00083.pdf`<br>`Fig1C_mutation-counts_cd00590.pdf`<br>`Fig1D_mutation-counts_smart00179.pdf`<br>`Fig1E_mutation-counts_smart00209.pdf`<br>`Fig1F_mutation-counts_cd00063.pdf`<br>`results/Fig1_frequencies.csv` | every bar of each PDF against the published file of the same name in `archive/figures/` |
 | Figure S1 | `scripts/figS1_fdr_tpr_well_separated.R` | `archive/simulation_summaries.csv` | `FigS1A_FDR_well-separated_setting16.pdf`<br>`FigS1B_TPR_well-separated_setting16.pdf`<br>`FigS1C_FDR_well-separated_setting18.pdf`<br>`FigS1D_TPR_well-separated_setting18.pdf`<br>`results/FigS1_values.csv` | the six lines of each PDF against the published file of the same name; the plotted values against `archive/figS1_plot_input.csv` |
 | Figure S2 | `scripts/figS2_histograms.R` | none (simulated data, seed 1439) | `FigS2A_simulated-counts_N50_lambda2.pdf` to `FigS2I_simulated-counts_N200_lambda4.pdf` (N = 50, 100, 200 for lambda = 2, 3, 4)<br>`results/FigS2_frequencies.csv` | every bar of each PDF against the published file of the same name |
 | Figure S3 | `scripts/figS3_fdr_table.R` | `archive/simulation_summaries.csv` | `results/FigS3_fdr_table.csv`<br>`FigS3_fdr_table.pdf` | every cell against `archive/figS3_full_format.csv`, the sheet the published table shows |
@@ -146,7 +160,7 @@ way, with the same options and output files.
 ```r
 source("R/setup.R")
 source("rcpp/R/load.R")     # compiles rcpp/src/ on the first call
-x <- read_domain("cd00083", PATHS$domains)$counts
+x <- read_domain("cd00083", PATHS$domains)$counts   # needs data/domains/ (see Data)
 set.seed(1234)
 fit <- bayes_local_fdr(x, model = "NP", gamma = 1)   # the chain of the R code, run in C++
 ```
@@ -184,7 +198,7 @@ paper take about 29 h on 8 cores. The Rcpp version runs the same seeded work
 | Table 1, one replication of every setting, 2 cores | 53 s | 5.3 s | 10.0x |
 | Tables 1 and 2, Figures S1 and S3, 1000 replications, 8 cores (estimate) | 29 h | 2.7 h | 10.7x |
 
-To rerun it (about 42 minutes):
+To rerun it (about 42 minutes; it needs the protein domain files in `data/domains/`):
 
 ```sh
 nix develop
@@ -196,10 +210,14 @@ Rscript checks/write_benchmark.R /tmp/benchmark "<machine>" > checks/BENCHMARK.m
 
 - **Protein domain mutation counts** (`data/domains/<domain>.txt`): six
   domains, cd00054 (90 positions), cd00083 (93), cd00590 (175), smart00179
-  (182), smart00209 (188) and cd00063 (193), from the Domain Mapping of
-  Disease Mutations database (DMDM, <http://bioinf.umbc.edu/DMDM/>, the link
-  the paper gives; Peterson et al. 2010, *Bioinformatics* 26(19):2458-2459).
-  The first line of a file holds the number of positions N; every further line is `position:count:mutations`
+  (182), smart00209 (188) and cd00063 (193). These counts are not included
+  in this repository. They were provided by Maricel Kann's laboratory
+  (University of Maryland, Baltimore County). The paper describes them as
+  from the Domain Mapping of Disease Mutations database (DMDM; Peterson et
+  al. 2010, *Bioinformatics* 26(19):2458-2459). Please send requests for the
+  files to Kann's laboratory. With the six files in `data/domains/` (or in
+  the folder named by `LOCALFDR_DOMAINS`), every output can be rebuilt,
+  including the full comparison with the paper. The first line of a file holds the number of positions N; every further line is `position:count:mutations`
   for positions 0 to N, where position 0 holds no mutation. `read_domain()`
   returns the counts of positions 1 to N. Used by Table 3 and Figure 1.
 - **Archived runs** (`archive/simulation_summaries.csv`): for each setting of

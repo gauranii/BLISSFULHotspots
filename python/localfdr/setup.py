@@ -11,6 +11,9 @@
 # Outputs: None.
 # Usage:   from localfdr.setup import PAPER, PATHS, parse_args
 #          Run the scripts from anywhere; the paths are found from this file.
+#          Set LOCALFDR_DOMAINS to read the protein domain files from
+#          another folder than data/domains/ (they are not included in the
+#          repository).
 #          Set the environment variable LOCALFDR_OUTPUT to write results/ and
 #          figures/ somewhere else than the repository root.
 # Source:  R/setup.R.
@@ -54,16 +57,49 @@ def project_paths(root, output=None):
 
     Parameters: root (repository root), output (folder in which results/
     and figures/ are written; LOCALFDR_OUTPUT, or else the root, by default).
-    Returns: dict of paths: `domains`, `archive`, `results`, `figures`.
+    Returns: dict of paths: `domains` (LOCALFDR_DOMAINS when set),
+    `archive`, `results`, `figures`.
     """
     output = output or os.environ.get("LOCALFDR_OUTPUT") or root
-    return {"domains": os.path.join(root, "data", "domains"),
+    return {"domains": os.environ.get("LOCALFDR_DOMAINS", os.path.join(root, "data", "domains")),
             "archive": os.path.join(root, "archive"),
             "results": os.path.join(output, "results"),
             "figures": os.path.join(output, "figures")}
 
 
 PATHS = project_paths(REPO_ROOT)
+
+# The six protein domains of the paper (the same tuple as in real_data.py,
+# kept here so that this file imports nothing of the package).
+_DOMAIN_FILES = ("cd00054", "cd00083", "cd00590", "smart00179", "smart00209", "cd00063")
+
+
+def has_domains(folder, domains=_DOMAIN_FILES):
+    """Whether the protein domain files are in a folder (the counterpart of
+    `has_domains()` of R/setup.R).
+
+    Parameters: folder (folder of the domain files, data/domains/), domains
+    (names of the domains, the six of the paper by default).
+    Returns: True when <domain>.txt is there for every domain.
+    """
+    return all(os.path.isfile(os.path.join(folder, d + ".txt")) for d in domains)
+
+
+def require_domains(folder, domains=_DOMAIN_FILES):
+    """Stop with a message when the protein domain files are not there.
+
+    Parameters: folder (folder of the domain files, data/domains/), domains
+    (names of the domains, the six of the paper by default).
+    Returns: `folder`. Exits with status 1 and the message of R/setup.R when
+    a file is not there.
+    """
+    if not has_domains(folder, domains):
+        raise SystemExit("Error: The protein domain mutation counts (data/domains/) are not "
+                         "included in this repository. They are available from Maricel Kann's "
+                         "laboratory (University of Maryland, Baltimore County). Place the six "
+                         "files in data/domains/ of the directory the command runs from, or set "
+                         "LOCALFDR_DOMAINS to their folder.")
+    return folder
 
 
 def output_file(folder, name):

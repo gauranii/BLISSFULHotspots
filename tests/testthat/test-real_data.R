@@ -3,9 +3,11 @@
 # Paper:   Gauran, Park, Rattsev, Peterson, Kann, Park (2022). Ann. Appl. Stat.
 #          16(3):1459-1475.
 # Purpose: Unit tests of R/real_data.R: the reader on a made-up domain file
-#          and on the six domains, the frequencies of a small vector, and
+#          and on the six domains (skipped when their files are not there),
+#          the frequencies of a small vector, and
 #          the hotspot counts of short chains on made-up domains.
-# Inputs:  data/domains/<domain>.txt
+# Inputs:  data/domains/<domain>.txt when there (not included in the
+#          repository).
 # Outputs: None (made-up files are written to temporary folders).
 # Usage:   Rscript tests/testthat.R      # all test files
 # -----------------------------------------------------------------------------
@@ -24,6 +26,8 @@ test_that("read_domain reads N, the counts and the counts with position 0", {
 
 test_that("read_domain reads the six domains of the paper", {
   expect_equal(DOMAINS, c("cd00054", "cd00083", "cd00590", "smart00179", "smart00209", "cd00063"))
+  skip_if_not(has_domains(PATHS$domains),
+              "the protein domain files are not there (not included in the repository)")
   for (name in DOMAINS) {
     domain <- read_domain(name, PATHS$domains)
     expect_length(domain$counts, domain$N)

@@ -6,7 +6,8 @@
 #          iterations after a burn-in of 1000, sampler version 2018-03-25,
 #          seed 1234), in R or with the C++ functions of rcpp/src/. Only the
 #          chain is timed: not the start of R, not the loading of the code.
-# Inputs:  data/domains/<domain>.txt; rcpp/src/ with rcpp.
+# Inputs:  data/domains/<domain>.txt (not included in the repository, or the
+#          folder LOCALFDR_DOMAINS); rcpp/src/ with rcpp.
 # Outputs: One csv line on standard output: impl,domain,model,seconds.
 #          The local fdr of every count of the chain to <out file>, so that
 #          the R and the Rcpp chains can be compared.
@@ -24,6 +25,7 @@ out <- args[4]
 source("R/setup.R")
 if (impl == "rcpp") source("rcpp/R/load.R")
 
+require_domains(PATHS$domains, domain)
 x <- read_domain(domain, PATHS$domains)$counts
 seconds <- system.time({
   set.seed(PAPER$real_seed)

@@ -8,7 +8,8 @@
 #          random number generator in the same state; this includes whole
 #          seeded chains of bayes_local_fdr() for the three versions of the
 #          sampler and the four alternatives.
-# Inputs:  R/*.R, rcpp/src/, data/domains/cd00083.txt.
+# Inputs:  R/*.R, rcpp/src/, data/domains/cd00083.txt when there (a made-up
+#          domain of the same size otherwise).
 # Outputs: None.
 # Usage:   Rscript rcpp/tests/testthat.R
 # -----------------------------------------------------------------------------
@@ -64,7 +65,12 @@ EMPTY_STATE <- modifyList(STATE, list(pi0 = 1, lambda = 1e-300, theta = 0,
 GROUPS <- made_up_groups(n0 = c(20, 9, 5, 2, 1, 0, 0, 0, 0), n1 = c(0, 1, 1, 1, 0, 2, 3, 3, 2), C = 3)
 
 SEPARATED <- simulated_data(small_setting(N = 60), seed = 21)$x
-CD00083 <- read_domain("cd00083", PATHS$domains)$counts
+# Domain cd00083, or a made-up domain of the same size when the protein
+# domain files (not included in the repository) are not there.
+CD00083 <- local({
+  domains <- domains_for_tests()
+  read_domain(domains$names[2], domains$folder)$counts
+})
 
 test_that("the C++ functions are in place of the R functions", {
   expect_setequal(RCPP_FUNCTIONS,

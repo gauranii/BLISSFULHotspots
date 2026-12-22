@@ -13,3 +13,7 @@
 
 # Python byte code
 __pycache__/
+
+# Protein domain mutation counts, not included in the repository (see the
+# Data section of README.md)
+/data/domains/

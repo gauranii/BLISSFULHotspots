@@ -3,7 +3,8 @@
 # Paper:   Gauran, Park, Rattsev, Peterson, Kann, Park (2022). Ann. Appl. Stat.
 #          16(3):1459-1475.
 # Purpose: Tests of real_data.py: the reader on a made-up domain file and on
-#          the six domains, the frequencies, and the hotspot counts of short
+#          the six domains (skipped when their files are not there; they are
+#          not included in the repository), the frequencies, and the hotspot counts of short
 #          chains.
 # Usage:   python -m pytest python/tests/test_real_data.py
 # -----------------------------------------------------------------------------
@@ -12,7 +13,7 @@ import pytest
 
 from inputs import SHORT
 from localfdr import real_data as rd
-from localfdr.setup import PATHS
+from localfdr.setup import PATHS, has_domains
 
 
 @pytest.fixture
@@ -31,6 +32,11 @@ def test_read_domain(folder):
     assert len(domain["with_position_0"]) == 67 and domain["with_position_0"][0] == 0
     assert domain["counts"].dtype == np.int64 and domain["counts"][-1] == 20
     assert rd.DOMAINS[0] == "cd00054" and len(rd.DOMAINS) == 6
+
+
+@pytest.mark.skipif(not has_domains(PATHS["domains"]),
+                    reason="the protein domain files are not there (not included in the repository)")
+def test_read_the_six_domains():
     for name, N in zip(rd.DOMAINS, (90, 93, 175, 182, 188, 193)):   # Table 3, column N
         domain = rd.read_domain(name, PATHS["domains"])
         assert domain["N"] == N == len(domain["counts"])

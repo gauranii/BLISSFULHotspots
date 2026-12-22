@@ -8,7 +8,9 @@
 #          rcpp/tests/testthat/test-*.R, which compare each C++ function with
 #          the R function of the same name.
 # Inputs:  rcpp/tests/testthat/test-*.R; the tests compile rcpp/src/, read
-#          data/domains/ and write only to temporary folders.
+#          data/domains/ when it is there (not included in the repository; a
+#          made-up domain is used without it) and write only to temporary
+#          folders.
 # Outputs: prints one line per test file; exit status 1 if a test fails.
 # Usage:   Rscript rcpp/tests/testthat.R   # from anywhere, inside `nix develop`
 #          nix run .#test                  # with the R and the Python tests

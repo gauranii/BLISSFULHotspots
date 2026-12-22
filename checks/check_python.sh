@@ -25,6 +25,9 @@
 #          (checks/PYTHON.md by default).
 #          CORES (default 4) is passed to the scripts as --cores; IMPLS
 #          (default "r python") chooses the implementations to run.
+#          Table 3 and Figure 1 are skipped when the protein domain files
+#          (data/domains/, or LOCALFDR_DOMAINS), which are not included in
+#          the repository, are not there.
 #          Exit status 1 if a comparison fails.
 # -----------------------------------------------------------------------------
 set -euo pipefail
@@ -37,6 +40,16 @@ impls=${IMPLS:-r python}
 replications=${REPLICATIONS:-2}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+domains=${LOCALFDR_DOMAINS:-data/domains}
+
+# Whether the six protein domain files, which are not included in the
+# repository, are there.
+have_domains() {
+  local d
+  for d in cd00054 cd00083 cd00590 smart00179 smart00209 cd00063; do
+    [ -f "$domains/$d.txt" ] || return 1
+  done
+}
 
 if [ "$mode" = rerun ]; then
   outputs="table1_simulation table2_prior_sensitivity"
@@ -69,6 +82,10 @@ timed() {
 }
 
 for name in $outputs; do
+  if ! have_domains && grep -q 'data/domains' "scripts/$name.R"; then
+    echo "skipped $name ($domains not found)"
+    continue
+  fi
   for impl in $impls; do
     if [ "$impl" = r ]; then
       timed r "$name" Rscript "scripts/$name.R" $(options "$name")

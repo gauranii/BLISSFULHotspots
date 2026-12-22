@@ -6,8 +6,9 @@
 #          16(3):1459-1475. All figures and tables.
 # Purpose: Run the unit tests of the functions in R/: every file
 #          tests/testthat/test-*.R, on small synthetic inputs.
-# Inputs:  tests/testthat/test-*.R; the tests read archive/ and data/domains/
-#          and write only to temporary folders.
+# Inputs:  tests/testthat/test-*.R; the tests read archive/ and, when it is
+#          there, data/domains/ (not included in the repository; made-up
+#          domains are used without it) and write only to temporary folders.
 # Outputs: prints one line per test file; exit status 1 if a test fails.
 # Usage:   Rscript tests/testthat.R      # from anywhere, inside `nix develop`
 #          nix run .#test                # the same, with the pinned R

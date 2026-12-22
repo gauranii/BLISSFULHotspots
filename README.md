@@ -20,6 +20,9 @@ and runs the tests (needs [Nix](https://nixos.org) with flakes):
 nix flake check
 ```
 
+Table 3 and Figure 1 need the protein domain data, which are not included in
+this repository; without them these two are skipped (see [Data](#data)).
+
 To cite, see [Citation](#citation). The code is under the MIT License.
 
 ## The idea
@@ -37,6 +40,7 @@ on six protein domains.
 
 ```r
 source("R/setup.R")
+# needs the protein domain files in data/domains/ (see Data)
 x <- read_domain("cd00083", PATHS$domains)$counts   # mutation counts of 93 positions
 set.seed(1234)
 fit <- bayes_local_fdr(x, model = "NP", gamma = 1)
@@ -75,6 +79,13 @@ nix flake check         # build everything, compare with the paper and R with Py
 nix run .#help          # every command
 ```
 
+Table 3 and Figure 1 (`table3`, `fig1`) need the protein domain files in
+`data/domains/` (see Data). Without them these two commands stop with a
+message, and `all`, `py-all`, `rcpp-all` and `nix flake check` skip them.
+`nix flake check` reads only the files tracked by git, so it always skips
+them. With the files in place, rebuild and check everything with
+`nix develop -c bash checks/run_checks.sh`.
+
 Tables go to `results/` (csv) and figures to `figures/` (pdf), named after
 the paper. `checks/RESULTS.md` records the comparison with the paper,
 `checks/PYTHON.md` and `checks/RCPP.md` the comparison of R with Python and
@@ -83,11 +94,17 @@ runs `nix flake check` on every push.
 
 ## Data
 
-- **Protein domain mutation counts** (`data/domains/<domain>.txt`): the
-  mutations at each position of six domains, from the Domain Mapping of
-  Disease Mutations database (DMDM, <http://bioinf.umbc.edu/DMDM/>, the link
-  the paper gives; Peterson et al. 2010, *Bioinformatics* 26(19):2458-2459).
-  The files are in the repository.
+- **Protein domain mutation counts** (`data/domains/<domain>.txt`, one file
+  for each of the six domains cd00054, cd00063, cd00083, cd00590, smart00179
+  and smart00209): the number of mutations at each position of the domain.
+  These counts are not included in this repository. They were provided by
+  Maricel Kann's laboratory (University of Maryland, Baltimore County). The
+  paper describes them as from the Domain Mapping of Disease Mutations
+  database (DMDM; Peterson et al. 2010, *Bioinformatics* 26(19):2458-2459).
+  Please send requests for the files to Kann's laboratory. With the six files
+  in `data/domains/`, every output can be rebuilt, including the full
+  comparison with the paper. The files can also be kept in another folder:
+  set `LOCALFDR_DOMAINS` to that folder.
 - **Simulation study**: the summaries of the original runs are archived in
   `archive/simulation_summaries.csv`; `--rerun` recomputes them.
 
@@ -120,4 +137,4 @@ repository".
 ## License
 
 The code is under the MIT License ([LICENSE](LICENSE)). The protein domain
-counts in `data/domains/` keep the terms of their source, DMDM (see Data).
+counts are not part of this repository (see Data).

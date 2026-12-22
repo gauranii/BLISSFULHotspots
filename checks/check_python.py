@@ -15,8 +15,10 @@
 #          cores) of both implementations, written by checks/check_python.sh.
 # Outputs: the comparison csv, one row per output of the paper: files, cells
 #          and marks compared, how many are not identical, the largest
-#          difference, the verdict and the run times. Prints the same; exit
-#          status 1 unless every output is identical.
+#          difference, the verdict ("identical", "DIFFERENT", or "skipped
+#          (no data)" when neither implementation ran the script because the
+#          protein domain files are not there) and the run times. Prints the
+#          same; exit status 1 unless every output that was run is identical.
 #          Tolerance: none for the csv files (the same header, the same rows,
 #          every cell the same text or the same number). The marks of a
 #          figure must correspond one to one, with the same fills; their
@@ -141,9 +143,22 @@ def run_time(folder, script):
         return ["", ""]
 
 
+def was_run(folder, script):
+    """Whether checks/check_python.sh ran a script (its .done file is there)."""
+    return os.path.exists(os.path.join(folder, "logs", script + ".done"))
+
+
 rows = []
 for output, (script, tables, figures, kind, source) in OUTPUTS.items():
     total = Comparison()
+    if not was_run(r_dir, script) and not was_run(py_dir, script):
+        # Table 3 and Figure 1: the protein domain files are not there.
+        rows.append({"output": output, "mode": mode, "source": source, "files": 0,
+                     "values": 0, "not_identical": 0, "max_abs_diff": "",
+                     "verdict": "skipped (no data)", "r_seconds": "", f"{other}_seconds": "",
+                     "cores": "", "problems": ""})
+        print(f"{output:7} {mode:8} skipped (no data)")
+        continue
     for folder, patterns in (("results", tables), ("figures", figures)):
         r_files = files_of(os.path.join(r_dir, folder), patterns)
         py_files = files_of(os.path.join(py_dir, folder), patterns)
@@ -174,4 +189,4 @@ with open(out_file, "w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=list(rows[0]))
     writer.writeheader()
     writer.writerows(rows)
-sys.exit(0 if all(row["verdict"] == "identical" for row in rows) else 1)
+sys.exit(0 if all(row["verdict"] in ("identical", "skipped (no data)") for row in rows) else 1)

@@ -19,6 +19,7 @@ def test_settings_and_paths(tmp_path, monkeypatch):
     assert setup.PAPER["real_gamma"] == {"NP": 1.5, "SP": 0.02, "P": 0.5, "GP": 0.5}
     assert setup.sourced_file().endswith(os.path.join("python", "localfdr", "setup.py"))
     assert os.path.isdir(os.path.join(setup.REPO_ROOT, "R"))
+    monkeypatch.delenv("LOCALFDR_DOMAINS", raising=False)
     paths = setup.project_paths("root", "out")
     assert paths == {"domains": os.path.join("root", "data", "domains"),
                      "archive": os.path.join("root", "archive"),
@@ -30,6 +31,21 @@ def test_settings_and_paths(tmp_path, monkeypatch):
     assert setup.project_paths("root")["figures"] == os.path.join("root", "figures")
     file = setup.output_file(str(tmp_path / "new" / "folder"), "a.csv")
     assert os.path.isdir(os.path.dirname(file)) and file.endswith("a.csv")
+    monkeypatch.setenv("LOCALFDR_DOMAINS", "/private/domains")
+    assert setup.project_paths("root")["domains"] == "/private/domains"
+
+
+def test_require_domains(tmp_path):
+    assert not setup.has_domains(str(tmp_path))
+    with pytest.raises(SystemExit) as stop:
+        setup.require_domains(str(tmp_path))
+    assert "not included in this repository" in str(stop.value)
+    assert "Maricel Kann" in str(stop.value)
+    for name in ("cd00054", "cd00083", "cd00590", "smart00179", "smart00209", "cd00063"):
+        (tmp_path / (name + ".txt")).write_text("1\n0:0:\n1:0:\n")
+    assert setup.require_domains(str(tmp_path)) == str(tmp_path)
+    assert setup.has_domains(str(tmp_path), ["cd00083"])
+    assert not setup.has_domains(str(tmp_path), ["made1"])
 
 
 def test_parse_args():

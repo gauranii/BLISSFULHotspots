@@ -58,6 +58,8 @@ Written by `checks/write_benchmark.R` from `bash checks/benchmark.sh <work dir>`
 OpenBLAS on one thread, the C++ files compiled beforehand. The chain is timed
 inside R; the scripts are timed whole, start of R included. Every run of R and
 of Rcpp gives the same output files, byte for byte (last column).
+The chain and Table 3 read the protein domain files in `data/domains/`, which
+are not included in the repository; the benchmark needs them.
 
 ## Same seeded work, %d runs each
 

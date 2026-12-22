@@ -24,13 +24,17 @@
 #          Run from the repository root, inside `nix develop`, on a machine
 #          with no other jobs. RUNS sets the runs per cell. Finished runs are
 #          kept, so an interrupted benchmark continues.
-#          Exit status 1 if an R output and its Rcpp output differ.
+#          Exit status 1 if an R output and its Rcpp output differ. The
+#          chain and table3 cells need the protein domain files
+#          (data/domains/, or LOCALFDR_DOMAINS), which are not included in
+#          the repository; the benchmark stops when they are not there.
 # -----------------------------------------------------------------------------
 set -euo pipefail
 work=$1
 runs=${RUNS:-5}
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 export LOCALFDR_RCPP_CACHE=$work/compiled
+Rscript -e 'source("R/setup.R"); require_domains(PATHS$domains)' > /dev/null
 mkdir -p "$work"
 times=$work/times.csv
 same=$work/identical.csv

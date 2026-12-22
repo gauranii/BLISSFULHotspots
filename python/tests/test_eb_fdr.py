@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pytest
 
-from inputs import COUNTS, SETTING
+from inputs import COUNTS, SETTING, domains_for_tests
 from localfdr import eb_fdr as e
 from localfdr import rng
 from localfdr.distributions import dzigp, rzigp
@@ -110,7 +110,10 @@ def test_storey_and_simulation_counts():
 
 
 @pytest.mark.against_r
-def test_same_fit_and_counts_as_r(run_r, reader):
+def test_same_fit_and_counts_as_r(run_r, reader, tmp_path):
+    # The six domains of the paper, or two made-up domains when their files
+    # are not there (they are not included in the repository).
+    folder, domains = domains_for_tests(tmp_path)
     r = reader(run_r(r"""
 setting <- function(N, lambda, theta, C) data.frame(N = N, eta = 0.4, lambda = lambda, theta = theta, pi0 = 0.8, f1 = "binomial", C = C)
 cases <- list(list(setting(50, 2, 0.3, 5), 889192), list(setting(200, 4, 0.15, 5), 889200),
@@ -124,13 +127,12 @@ for (case in cases) {
   put(unlist(eb_simulation_counts(data, case[[1]]$C, 0.05))); put(eb_rejections(data$x, 0.05))
   put(unlist(em_tail(max(data$x), 0.4, 2, 0.3, 3, 40))); put(zigp_negloglik(tabulate(data$x + 1), 0.4, 2, 0.3, 4))
 }
-for (domain in DOMAINS) { x <- read_domain(domain, PATHS$domains)$counts; fit <- eb_fit(x)
+for (domain in DOMAIN_NAMES) { x <- read_domain(domain, DOMAIN_FOLDER)$counts; fit <- eb_fit(x)
   put(fit$estimates); put(fit$criterion); put(fit$cutoff); put(eb_rejections(x, 0.05)) }
 put(gp_pmf(0:60, 2.5, 0.35)); put(zigp_pmf_floored(0:60, 0.3, 2.5, 0.35)); put(zigp_cdf(0.3, 2.5, 0.35, 7))
-"""))
-    import os
-    from localfdr.real_data import DOMAINS, read_domain
-    from localfdr.setup import PATHS
+""".replace("DOMAIN_NAMES", "c(%s)" % ", ".join('"%s"' % d for d in domains))
+       .replace("DOMAIN_FOLDER", '"%s"' % folder)))
+    from localfdr.real_data import read_domain
 
     def setting(N, lam, theta, C):
         return {"N": N, "eta": 0.4, "lambda": lam, "theta": theta, "pi0": 0.8, "f1": "binomial", "C": C}
@@ -156,8 +158,8 @@ put(gp_pmf(0:60, 2.5, 0.35)); put(zigp_pmf_floored(0:60, 0.3, 2.5, 0.35)); put(z
         r.same(label + "em_tail", list(e.em_tail(data["x"].max(), 0.4, 2, 0.3, 3, 40).values()))
         count = np.bincount(data["x"].astype(int)).astype(float)
         r.same(label + "negloglik", [e.zigp_negloglik(count, 0.4, 2, 0.3, 4)])
-    for domain in DOMAINS:
-        x = read_domain(domain, PATHS["domains"])["counts"]
+    for domain in domains:
+        x = read_domain(domain, folder)["counts"]
         fit = e.eb_fit(x)
         r.same(domain + " estimates", fit["estimates"])
         r.same(domain + " criterion", fit["criterion"])
@@ -167,4 +169,3 @@ put(gp_pmf(0:60, 2.5, 0.35)); put(zigp_pmf_floored(0:60, 0.3, 2.5, 0.35)); put(z
     r.same("zigp_pmf_floored", e.zigp_pmf_floored(np.arange(61), 0.3, 2.5, 0.35))
     r.same("zigp_cdf", [e.zigp_cdf(0.3, 2.5, 0.35, 7)])
     r.done()
-    assert os.path.isdir(PATHS["domains"])

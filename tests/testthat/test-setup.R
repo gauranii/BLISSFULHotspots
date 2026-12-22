@@ -40,11 +40,28 @@ test_that("PAPER holds the settings of the paper", {
 })
 
 test_that("project_paths puts the inputs under the root and the outputs under output", {
+  old <- Sys.getenv("LOCALFDR_DOMAINS", NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("LOCALFDR_DOMAINS") else Sys.setenv(LOCALFDR_DOMAINS = old))
+  Sys.unsetenv("LOCALFDR_DOMAINS")
   paths <- project_paths("/repo", "/out")
   expect_equal(paths, list(domains = "/repo/data/domains", archive = "/repo/archive",
                            results = "/out/results", figures = "/out/figures"))
   expect_equal(names(PATHS), names(paths))
-  expect_true(dir.exists(PATHS$domains))
+  expect_true(dir.exists(PATHS$archive))
+  Sys.setenv(LOCALFDR_DOMAINS = "/private/domains")
+  expect_equal(project_paths("/repo", "/out")$domains, "/private/domains")
+})
+
+test_that("require_domains stops with a message when a domain file is not there", {
+  folder <- new_folder()
+  expect_false(has_domains(folder))
+  expect_error(require_domains(folder), "not included in this repository")
+  expect_error(require_domains(folder), "Maricel Kann")
+  for (name in DOMAINS) write_domain_file(folder, name, DOMAIN_COUNTS$made1)
+  expect_true(has_domains(folder))
+  expect_identical(require_domains(folder), folder)
+  expect_true(has_domains(folder, "cd00083"))
+  expect_false(has_domains(folder, "made1"))
 })
 
 test_that("project_paths reads LOCALFDR_OUTPUT, and the root without it", {

@@ -63,6 +63,29 @@
         figS3 = "figS3_fdr_table";
       };
 
+      # The protein domain counts are not included in the repository: use
+      # data/domains/ of the directory the command is started in when it is
+      # there (or the folder LOCALFDR_DOMAINS). A command that runs several
+      # scripts (all, py-all, rcpp-all) skips Table 3 and Figure 1 without
+      # them; a command for one of the two stops with a message.
+      domainsSetup = names: ''
+        if [ -z "''${LOCALFDR_DOMAINS:-}" ] && [ -d "$PWD/data/domains" ]; then
+          export LOCALFDR_DOMAINS="$PWD/data/domains"
+        fi
+        skip_without_domains() {  # skip_without_domains <script>
+          local d
+          [ ${toString (builtins.length names)} -gt 1 ] || return 1
+          grep -q 'data/domains' "scripts/$1.R" || return 1
+          for d in cd00054 cd00083 cd00590 smart00179 smart00209 cd00063; do
+            [ -f "''${LOCALFDR_DOMAINS:-$PWD/data/domains}/$d.txt" ] || {
+              echo "skipped $1: the protein domain files (data/domains/) are not there" >&2
+              return 0
+            }
+          done
+          return 1
+        }
+      '';
+
       # Run the scripts from the flake source; results/ and figures/ are
       # written to the directory the command is started in. The scripts run
       # their chains and replications in parallel R processes (--cores), so
@@ -73,8 +96,10 @@
           set -euo pipefail
           export LOCALFDR_OUTPUT="''${LOCALFDR_OUTPUT:-$PWD}"
           export OPENBLAS_NUM_THREADS=1
+          ${domainsSetup names}
           cd ${self}
           for script in ${lib.concatStringsSep " " names}; do
+            skip_without_domains "$script" && continue
             ${rEnv pkgs}/bin/Rscript "scripts/$script.R" "$@"
           done
         '';
@@ -92,8 +117,10 @@
           export LOCALFDR_OUTPUT="''${LOCALFDR_OUTPUT:-$PWD}"
           export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
           export LOCALFDR_BLAS=${blasLibrary pkgs}
+          ${domainsSetup names}
           cd ${self}
           for script in ${lib.concatStringsSep " " names}; do
+            skip_without_domains "$script" && continue
             ${pyEnv pkgs}/bin/python "python/scripts/$script.py" "$@"
           done
         '';
@@ -115,8 +142,10 @@
           export LOCALFDR_OUTPUT="''${LOCALFDR_OUTPUT:-$PWD}"
           export OPENBLAS_NUM_THREADS=1
           export PATH=${compilerPath pkgs}:$PATH
+          ${domainsSetup names}
           cd ${self}
           for script in ${lib.concatStringsSep " " names}; do
+            skip_without_domains "$script" && continue
             ${rEnv pkgs}/bin/Rscript "rcpp/scripts/$script.R" "$@"
           done
         '';
@@ -187,6 +216,8 @@
             "given, for example"
             "  nix run .#table1 -- --rerun --runs=1:10 --cores=4"
             "The test command passes its arguments to pytest, for example: nix run .#test -- -k rng"
+            "Table 3 and Figure 1 need the protein domain files in data/domains/ of the current directory"
+            "(or in the folder LOCALFDR_DOMAINS); they are not included in the repository."
           ]
         );
       help = pkgs: {

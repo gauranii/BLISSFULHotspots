@@ -6,8 +6,10 @@
 #          with the number printed in the paper.
 # Usage:   python3 checks/check_tables.py <results dir> <checks output dir>
 # Inputs:  checks/paper_values.csv, <results dir>/Table<N>_*.csv.
-# Outputs: <checks output dir>/tables.csv; prints one line per table; exit
-#          status 1 unless every cell is equal.
+# Outputs: <checks output dir>/tables.csv; prints one line per table (a table
+#          whose results file is missing is skipped: Table 3 when the protein
+#          domain files, not included in the repository, are not there); exit
+#          status 1 unless every cell compared is equal.
 # -----------------------------------------------------------------------------
 import csv
 import os
@@ -36,9 +38,12 @@ def computed_cell(cell):
     return row[0][column]
 
 
-tables = {n: read(os.path.join(results, name + '.csv')) for n, name in FILES.items()}
+tables = {n: read(os.path.join(results, name + '.csv')) for n, name in FILES.items()
+          if os.path.exists(os.path.join(results, name + '.csv'))}
 rows = []
 for cell in read(os.path.join(here, 'paper_values.csv')):
+    if cell['table'] not in tables:
+        continue
     computed = computed_cell(cell)
     rows.append(dict(cell, computed=computed,
                      ok=abs(float(computed) - float(cell['value'])) < 1e-9))
@@ -50,6 +55,9 @@ with open(os.path.join(out, 'tables.csv'), 'w', newline='') as f:
     w.writeheader()
     w.writerows(rows)
 for n in FILES:
+    if n not in tables:
+        print(f"Table {n}: skipped, {FILES[n]}.csv not found")
+        continue
     cells = [r for r in rows if r['table'] == n]
     print(f"Table {n}: {sum(r['ok'] for r in cells)}/{len(cells)} cells equal to the paper")
 sys.exit(0 if all(r['ok'] for r in rows) else 1)

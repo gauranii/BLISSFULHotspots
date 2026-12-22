@@ -8,7 +8,8 @@
 #          domains by the empirical Bayes method (EB) and by the Bayesian
 #          methods with a nonparametric (NP), semiparametric (SP) and
 #          generalized Poisson (GP) alternative, at local fdr 0.05.
-# Inputs:  data/domains/<domain>.txt
+# Inputs:  data/domains/<domain>.txt (not included in the repository; the
+#          folder can also be given by LOCALFDR_DOMAINS).
 # Outputs: results/Table3_protein-domains.csv
 # Usage:   Rscript scripts/table3_protein_domains.R [--cores=4] [--domains=all]
 #          [--poisson]
@@ -23,6 +24,7 @@ source("R/setup.R")
 
 opts <- parse_args(list(cores = 4, domains = "all", poisson = FALSE))
 domains <- if (opts$domains == "all") sort(DOMAINS) else strsplit(opts$domains, ",")[[1]]
+require_domains(PATHS$domains, domains)
 models <- c("NP", "SP", if (opts$poisson) "P", "GP")
 
 table <- domain_rejections(domains, models, PAPER, PATHS, opts$cores)

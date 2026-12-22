@@ -6,7 +6,8 @@
 #          16(3):1459-1475. Figure 1.
 # Purpose: Bar plots of six protein domains: the number of positions at each
 #          mutation count.
-# Inputs:  data/domains/<domain>.txt
+# Inputs:  data/domains/<domain>.txt (not included in the repository; the
+#          folder can also be given by LOCALFDR_DOMAINS).
 # Outputs: figures/Fig1<A-F>_mutation-counts_<domain>.pdf,
 #          results/Fig1_frequencies.csv (the plotted frequencies)
 # Usage:   Rscript scripts/fig1_domain_barplots.R
@@ -18,6 +19,7 @@
 source("R/setup.R")
 
 opts <- parse_args(list())
+require_domains(PATHS$domains)
 
 frequencies <- do.call(rbind, lapply(seq_along(DOMAINS), function(i) {
   frequency <- count_frequencies(read_domain(DOMAINS[i], PATHS$domains)$with_position_0)

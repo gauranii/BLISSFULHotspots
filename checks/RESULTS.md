@@ -2,6 +2,9 @@
 
 Written by `checks/run_checks.sh`: the outputs of the scripts in `scripts/`
 (run with their defaults) compared with the paper by code.
+Table 3 and Figure 1 need the protein domain mutation counts in `data/domains/`,
+which are not included in the repository.
+This run had the files.
 
 ## Tables 1 to 3
 

@@ -52,15 +52,41 @@ PAPER <- list(
 #'
 #' @param root Repository root.
 #' @param output Folder in which results/ and figures/ are written.
-#' @return Named list of paths: `domains`, `archive`, `results`, `figures`.
+#' @return Named list of paths: `domains` (LOCALFDR_DOMAINS when set),
+#'   `archive`, `results`, `figures`.
 project_paths <- function(root, output = Sys.getenv("LOCALFDR_OUTPUT", root)) {
-  list(domains = file.path(root, "data", "domains"),
+  list(domains = Sys.getenv("LOCALFDR_DOMAINS", file.path(root, "data", "domains")),
        archive = file.path(root, "archive"),
        results = file.path(output, "results"),
        figures = file.path(output, "figures"))
 }
 
 PATHS <- project_paths(REPO_ROOT)
+
+#' Whether the protein domain files are in a folder.
+#'
+#' @param folder Folder of the domain files (data/domains/).
+#' @param domains Names of the domains, the six of the paper by default.
+#' @return TRUE when `<domain>.txt` is there for every domain.
+has_domains <- function(folder, domains = DOMAINS) {
+  all(file.exists(file.path(folder, paste0(domains, ".txt"))))
+}
+
+#' Stop with a message when the protein domain files are not there.
+#'
+#' @param folder Folder of the domain files (data/domains/).
+#' @param domains Names of the domains, the six of the paper by default.
+#' @return `folder`, invisibly.
+require_domains <- function(folder, domains = DOMAINS) {
+  if (!has_domains(folder, domains))
+    stop("The protein domain mutation counts (data/domains/) are not included in ",
+         "this repository. They are available from Maricel Kann's laboratory ",
+         "(University of Maryland, Baltimore County). Place the six files in ",
+         "data/domains/ of the directory the command runs from, or set ",
+         "LOCALFDR_DOMAINS to their folder.",
+         call. = FALSE)
+  invisible(folder)
+}
 
 #' Path of an output file, creating its folder when needed.
 #'

@@ -5,7 +5,8 @@
 # Purpose: Continuous integration: run `nix flake check` on every push and
 #          pull request. The check builds every table and figure with the
 #          default settings, compares them with the paper, and runs the unit
-#          tests (docs/DETAILS.md). No private data is needed.
+#          tests (docs/DETAILS.md). The protein domain counts are not in
+#          the repository, so Table 3 and Figure 1 are skipped here.
 # -----------------------------------------------------------------------------
 name: CI
 

@@ -4,7 +4,9 @@
 #          16(3):1459-1475.
 # Purpose: Inputs shared by the unit tests (testthat loads this file before
 #          the tests): temporary folders, small settings, small simulated
-#          data sets and made-up domain files.
+#          data sets, made-up domain files, and the domains the tests read
+#          (the six of the paper when their files are there, made-up ones
+#          otherwise).
 # Inputs:  None.
 # Outputs: None.
 # Usage:   loaded by testthat; see tests/testthat.R
@@ -85,3 +87,23 @@ write_domain_file <- function(folder, domain, counts) {
 # large ones.
 DOMAIN_COUNTS <- list(made1 = c(rep(0, 30), rep(1, 12), rep(2, 6), 3, 3, 14, 15, 15, 17),
                       made2 = c(rep(0, 25), rep(1, 15), rep(2, 5), 3, 12, 12, 13, 16))
+
+# A made-up domain of 93 positions (the size of cd00083). The tests read it in
+# place of the protein domain files when those are not there: the files are
+# not included in the repository.
+MADE_UP_DOMAIN <- c(rep(0, 50), rep(1, 25), rep(2, 10), 3, 3, 3, 4, 4, 6, 9, 12)
+
+#' Folder and names of the domains the tests read.
+#'
+#' @return List with `folder` and `names`: data/domains/ (or LOCALFDR_DOMAINS)
+#'   and the six domains of the paper when their files are there; otherwise a
+#'   temporary folder with two made-up domain files in the same layout,
+#'   `made1` and `made2` (MADE_UP_DOMAIN). In both cases the second domain
+#'   (cd00083 or made2) is the one the chain tests use.
+domains_for_tests <- function() {
+  if (has_domains(PATHS$domains)) return(list(folder = PATHS$domains, names = DOMAINS))
+  folder <- new_folder()
+  write_domain_file(folder, "made1", DOMAIN_COUNTS$made1)
+  write_domain_file(folder, "made2", MADE_UP_DOMAIN)
+  list(folder = folder, names = c("made1", "made2"))
+}
