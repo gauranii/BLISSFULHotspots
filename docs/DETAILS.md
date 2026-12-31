@@ -214,8 +214,8 @@ Rscript checks/write_benchmark.R /tmp/benchmark "<machine>" > checks/BENCHMARK.m
   in this repository. They were provided by Maricel Kann's laboratory
   (University of Maryland, Baltimore County). The paper describes them as
   from the Domain Mapping of Disease Mutations database (DMDM; Peterson et
-  al. 2010, *Bioinformatics* 26(19):2458-2459). Please send requests for the
-  files to Kann's laboratory. With the six files in `data/domains/` (or in
+  al. 2010, *Bioinformatics* 26(19):2458-2459). The files cannot be
+  shared here. With the six files in `data/domains/` (or in
   the folder named by `LOCALFDR_DOMAINS`), every output can be rebuilt,
   including the full comparison with the paper. The first line of a file holds the number of positions N; every further line is `position:count:mutations`
   for positions 0 to N, where position 0 holds no mutation. `read_domain()`

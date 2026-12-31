@@ -95,8 +95,8 @@ def require_domains(folder, domains=_DOMAIN_FILES):
     """
     if not has_domains(folder, domains):
         raise SystemExit("Error: The protein domain mutation counts (data/domains/) are not "
-                         "included in this repository. They are available from Maricel Kann's "
-                         "laboratory (University of Maryland, Baltimore County). Place the six "
+                         "included in this repository. They came from Maricel Kann's "
+                         "laboratory (University of Maryland, Baltimore County) and cannot be shared here. Place the six "
                          "files in data/domains/ of the directory the command runs from, or set "
                          "LOCALFDR_DOMAINS to their folder.")
     return folder

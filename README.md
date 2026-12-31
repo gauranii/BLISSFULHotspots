@@ -101,7 +101,7 @@ runs `nix flake check` on every push.
   Maricel Kann's laboratory (University of Maryland, Baltimore County). The
   paper describes them as from the Domain Mapping of Disease Mutations
   database (DMDM; Peterson et al. 2010, *Bioinformatics* 26(19):2458-2459).
-  Please send requests for the files to Kann's laboratory. With the six files
+  The files cannot be shared here. With the six files
   in `data/domains/`, every output can be rebuilt, including the full
   comparison with the paper. The files can also be kept in another folder:
   set `LOCALFDR_DOMAINS` to that folder.
@@ -136,5 +136,8 @@ repository".
 
 ## License
 
-The code is under the MIT License ([LICENSE](LICENSE)). The protein domain
-counts are not part of this repository (see Data).
+The code is under the MIT License ([LICENSE](LICENSE)). The files in
+`archive/figures/` are figures of the published article (© Institute of
+Mathematical Statistics, 2022), kept here for comparison; the MIT License does
+not cover them. The protein domain counts are not part of this repository
+(see Data).
